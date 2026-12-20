@@ -1,0 +1,46 @@
+font=JetBrainsMono Nerd Font 9.5
+width=285
+height=85
+margin=10,12,0,0
+outer-margin=6
+padding=10,12
+border-size=0
+border-radius=0
+icons=1
+max-icon-size=32
+icon-location=left
+markup=1
+actions=1
+history=1
+text-alignment=left
+default-timeout=3500
+max-visible=4
+layer=overlay
+anchor=top-right
+
+# Translucent Smoked Dark (~72% Opacity, Borderless, 0-Curvy)
+background-color=#0f0d0cb8
+text-color=#f5efe8
+progress-color=over #e3d5ca1f
+
+# Crisp 2-Line Layout (Title + Subtle App Tag on top, Body below)
+format=<span foreground="#e3d5ca">▌</span> <b>%s</b>  <span foreground="#8c8077" size="small">%a</span>\n<span foreground="#5c524b">▌</span> <span foreground="#cfc6bd" size="small">%b</span>
+
+[urgency=low]
+background-color=#0f0d0c99
+default-timeout=2200
+
+[urgency=normal]
+background-color=#0f0d0cb8
+
+[urgency=critical]
+background-color=#240b0bd9
+text-color=#ffffff
+progress-color=over #ff555533
+format=<span foreground="#ff5555">▌</span> <b>%s</b>  <span foreground="#ff8888" size="small">%a</span>\n<span foreground="#993333">▌</span> <span foreground="#f5e1e1" size="small">%b</span>
+default-timeout=0
+
+[app-name=Limusic]
+background-color=#141110bf
+format=<span foreground="#e3d5ca">▌</span> <b>%s</b>  <span foreground="#9c8f84" size="small">LIMUSIC</span>\n<span foreground="#6b5e55">▌</span> <span foreground="#d6ccc2" size="small">%b</span>
+default-timeout=2800

@@ -1,0 +1,161 @@
+@define-color background rgba(20, 20, 20, 0.75);
+@define-color background-solid #141414;
+@define-color foreground rgba(234, 234, 234, 0.92);
+@define-color accent-light rgba(234, 234, 234, 0.88);
+
+* {
+  border: 0;
+  border-radius: 0;
+  min-height: 0;
+  font-family: "JetBrainsMono Nerd Font", monospace;
+  font-size: 11px;
+}
+
+.modules-left {
+  margin-left: 5px;
+}
+
+.modules-right {
+  margin-right: 5px;
+}
+
+#waybar {
+  background: transparent;
+}
+
+window#waybar.empty #window {
+  background: transparent;
+  color: transparent;
+  padding: 0;
+  margin: 0;
+  border: none;
+}
+
+#workspaces {
+  background: @background;
+  border: 1px solid alpha(@foreground, 0.35);
+  padding: 0px;
+  margin: 2px 2px;
+  border-radius: 4px;
+}
+
+#workspaces button {
+  all: initial;
+  padding: 0px 8px;
+  margin: 0px;
+  color: @foreground;
+  border-right: 1px solid alpha(@foreground, 0.25);
+  background: transparent;
+  font-family: "JetBrainsMono Nerd Font", monospace;
+  font-size: 11px;
+}
+
+#workspaces button:last-child {
+  border-right: none;
+}
+
+#workspaces button.active {
+  padding: 0px 8px;
+  background: @accent-light;
+  color: @background-solid;
+  font-weight: 700;
+}
+
+#workspaces button.empty {
+  background: transparent;
+  color: alpha(@foreground, 0.35);
+}
+
+#workspaces button.empty.active {
+  opacity: 0.9;
+  background: @accent-light;
+  color: @background-solid;
+}
+
+#workspaces button:first-child {
+  border-radius: 3px 0px 0px 3px;
+}
+
+#workspaces button:last-child {
+  border-radius: 0px 3px 3px 0px;
+}
+
+#workspaces button:first-child:last-child {
+  border-radius: 3px;
+}
+
+#workspaces button.active:hover,
+#workspaces button:hover {
+  background: @accent-light;
+  color: @background-solid;
+  transition: 0.2s;
+}
+
+#tray,
+#memory,
+#backlight,
+#clock,
+#cpu,
+#network,
+#bluetooth,
+#pulseaudio,
+#mpris,
+#window,
+#custom-expand-icon {
+  background-color: @background;
+  color: @foreground;
+  border: 1px solid alpha(@foreground, 0.35);
+  padding: 0px 8px;
+  margin: 2px 2px;
+  border-radius: 4px;
+}
+
+#custom-expand-icon:hover,
+#memory:hover,
+#clock:hover,
+#backlight:hover,
+#cpu:hover,
+#network:hover,
+#bluetooth:hover,
+#pulseaudio:hover {
+  background-color: alpha(@foreground, 0.85);
+  color: @background-solid;
+  transition: 0.2s;
+}
+
+#clock {
+  padding: 0px 12px;
+  font-weight: 700;
+}
+
+#battery {
+  background-color: @accent-light;
+  color: @background-solid;
+  border: 1px solid alpha(@foreground, 0.6);
+  font-weight: 700;
+  border-radius: 4px;
+  padding: 0px 8px;
+  margin: 2px 2px;
+}
+
+#battery.warning {
+  background-color: rgba(217, 119, 6, 0.85);
+  color: #ffffff;
+  border-color: rgba(217, 119, 6, 0.9);
+}
+
+#battery.critical:not(.charging) {
+  background-color: rgba(220, 38, 38, 0.88);
+  color: #ffffff;
+  border-color: rgba(220, 38, 38, 0.95);
+}
+
+tooltip {
+  border-radius: 5px;
+  background: @background-solid;
+  border: 1px solid alpha(@foreground, 0.5);
+}
+
+tooltip label {
+  color: @foreground;
+}
