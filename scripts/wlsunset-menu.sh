@@ -1,4 +1,3 @@
-cat <<'EOF' > ~/Ayuxhdots2/scripts/wlsunset-menu.sh
 #!/usr/bin/env bash
 
 if ! command -v fuzzel >/dev/null 2>&1; then
@@ -38,6 +37,4 @@ case "$CHOICE" in
         command -v notify-send >/dev/null 2>&1 && notify-send -t 1500 "Night Light" "Warm (4200K)"
         ;;
 esac
-EOF
 
-chmod +x ~/Ayuxhdots2/scripts/wlsunset-menu.sh

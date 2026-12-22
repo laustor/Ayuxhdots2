@@ -1,48 +1,176 @@
 #!/usr/bin/env bash
-set -e
+set -euo pipefail
 
-REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CONFIG_DIR="$HOME/.config"
-BACKUP_DIR="$HOME/.config-backup-$(date +%Y%m%d-%H%M%S)"
+# Colors
+GREEN='\033[0;32m'
+BLUE='\033[0;34m'
+YELLOW='\033[1;33m'
+RED='\033[0;31m'
+NC='\033[0m'
 
-echo "==> Setting up Ayuxhdots2..."
+DOTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
+BACKUP_DIR="$HOME/.config-backup-$(date +'%Y%m%d-%H%M%S')"
+BIN_DIR="$HOME/.local/bin"
 
-# 1. Install core packages (Arch Linux)
-if command -v pacman &>/dev/null; then
-    echo "==> Checking/installing packages..."
-    sudo pacman -S --needed --noconfirm \
-        hyprland hyprpaper waybar fuzzel mako fastfetch
-else
-    echo "Warning: pacman not found. Skipping package install."
+log()  { echo -e "${BLUE}[INFO]${NC} $1"; }
+ok()   { echo -e "${GREEN}[OK]${NC} $1"; }
+warn() { echo -e "${YELLOW}[WARN]${NC} $1"; }
+err()  { echo -e "${RED}[ERR]${NC} $1"; exit 1; }
+
+UPDATE_MODE=false
+if [[ "${1:-}" == "--update" ]]; then
+    UPDATE_MODE=true
 fi
 
-# 2. Backup existing configs
-mkdir -p "$BACKUP_DIR"
-for dir in mako waybar fastfetch fuzzel hypr; do
-    if [ -d "$CONFIG_DIR/$dir" ]; then
-        echo "==> Backing up $CONFIG_DIR/$dir -> $BACKUP_DIR/$dir"
-        cp -r "$CONFIG_DIR/$dir" "$BACKUP_DIR/"
+# 1. Prevent running as root (keeps ~/.config owned by the normal user)
+if [[ "$EUID" -eq 0 ]]; then
+    err "Do NOT run this script with sudo. Run './install.sh' normally — it will ask for sudo only when installing packages."
+fi
+
+# 2. Check Arch / pacman
+if ! command -v pacman >/dev/null 2>&1; then
+    err "This script is designed for Arch Linux (pacman not found)."
+fi
+
+# 3. Packages (minimal & Wayland-native)
+PACKAGES=(
+    # Hyprland core
+    hyprland
+    hyprpaper
+    hyprlock
+    xdg-desktop-portal-hyprland
+
+    # Terminal, bar, launchers & notifications
+    kitty
+    waybar
+    rofi
+    fuzzel
+    mako
+    wlsunset
+    libnotify
+
+    # Screenshots & clipboard
+    grim
+    slurp
+    wl-clipboard
+
+    # Audio, brightness & system utils
+    pipewire
+    wireplumber
+    pavucontrol
+    brightnessctl
+    playerctl
+    network-manager-applet
+    bluez
+    bluez-utils
+    fastfetch
+    jq
+
+    # Fonts
+    ttf-jetbrains-mono-nerd
+    noto-fonts
+    noto-fonts-emoji
+)
+
+if [[ "$UPDATE_MODE" == false ]]; then
+    log "Installing Hyprion dependencies..."
+else
+    log "Update mode: verifying dependencies..."
+fi
+sudo pacman -S --needed --noconfirm "${PACKAGES[@]}"
+ok "Packages ready."
+
+# 4. Create standard directories
+log "Creating required directories..."
+mkdir -p \
+    "$CONFIG_DIR" \
+    "$HOME/Pictures/Screenshot" \
+    "$HOME/Pictures/Slurp" \
+    "$HOME/Pictures/Wallpapers" \
+    "$BIN_DIR"
+ok "Directories ready."
+
+# 5. Helper to safely backup and deploy config directories
+deploy_dir() {
+    local name="$1"
+    local src="$DOTS_DIR/$name"
+    local dst="$CONFIG_DIR/$name"
+
+    if [[ ! -d "$src" ]]; then
+        warn "Skipping $name (not found in repo)"
+        return
     fi
+
+    if [[ -e "$dst" ]]; then
+        mkdir -p "$BACKUP_DIR"
+        mv "$dst" "$BACKUP_DIR/$name"
+        log "Backed up ~/.config/$name -> $BACKUP_DIR/$name"
+    fi
+
+    cp -r "$src" "$dst"
+    ok "Deployed ~/.config/$name"
+}
+
+# 6. Deploy config folders
+CONFIG_DIRS=(
+    hypr
+    waybar
+    rofi
+    fuzzel
+    kitty
+    mako
+    fastfetch
+)
+
+for dir in "${CONFIG_DIRS[@]}"; do
+    deploy_dir "$dir"
 done
 
-# 3. Copy dotfiles
-echo "==> Copying configs..."
-mkdir -p "$CONFIG_DIR"/{mako,waybar,fastfetch,fuzzel,hypr}
-
-cp -r "$REPO_DIR/mako/"* "$CONFIG_DIR/mako/" 2>/dev/null || true
-cp -r "$REPO_DIR/waybar/"* "$CONFIG_DIR/waybar/" 2>/dev/null || true
-cp -r "$REPO_DIR/fastfetch/"* "$CONFIG_DIR/fastfetch/" 2>/dev/null || true
-cp -r "$REPO_DIR/fuzzel/"* "$CONFIG_DIR/fuzzel/" 2>/dev/null || true
-cp "$REPO_DIR/hypr/hyprland.lua" "$CONFIG_DIR/hypr/" 2>/dev/null || true
-cp "$REPO_DIR/hypr/hyprpaper.conf" "$CONFIG_DIR/hypr/" 2>/dev/null || true
-
-# 4. Copy scripts & make executable
-if [ -d "$REPO_DIR/scripts" ] && [ "$(ls -A "$REPO_DIR/scripts")" ]; then
-    echo "==> Installing scripts to ~/.local/bin..."
-    mkdir -p "$HOME/.local/bin"
-    cp -r "$REPO_DIR/scripts/"* "$HOME/.local/bin/"
-    chmod +x "$HOME/.local/bin/"*
+# 7. Ensure hyprpaper.conf & hyprlock.conf are in ~/.config/hypr/
+mkdir -p "$CONFIG_DIR/hypr"
+if [[ -f "$DOTS_DIR/hypr/hyprpaper.conf" ]]; then
+    cp "$DOTS_DIR/hypr/hyprpaper.conf" "$CONFIG_DIR/hypr/hyprpaper.conf"
+    ok "Ensured ~/.config/hypr/hyprpaper.conf"
+elif [[ -f "$DOTS_DIR/hyprpaper/hyprpaper.conf" ]]; then
+    cp "$DOTS_DIR/hyprpaper/hyprpaper.conf" "$CONFIG_DIR/hypr/hyprpaper.conf"
+    ok "Ensured ~/.config/hypr/hyprpaper.conf (from hyprpaper/)"
 fi
 
-echo "==> Done! Old configs (if any) are backed up at: $BACKUP_DIR"
-echo "    Reload Hyprland or log out/in to apply changes."
+if [[ -f "$DOTS_DIR/hypr/hyprlock.conf" ]]; then
+    cp "$DOTS_DIR/hypr/hyprlock.conf" "$CONFIG_DIR/hypr/hyprlock.conf"
+    ok "Ensured ~/.config/hypr/hyprlock.conf"
+fi
+
+# 8. Deploy standalone scripts & fix executable permissions
+if [[ -d "$DOTS_DIR/scripts" ]]; then
+    cp -f "$DOTS_DIR/scripts/"*.sh "$BIN_DIR/" 2>/dev/null || true
+    ok "Deployed scripts to ~/.local/bin/"
+fi
+
+# 9. Install hyprion-update CLI
+if [[ -f "$DOTS_DIR/bin/hyprion-update" ]]; then
+    cp -f "$DOTS_DIR/bin/hyprion-update" "$BIN_DIR/hyprion-update"
+    ok "Installed hyprion-update to ~/.local/bin/"
+fi
+
+# Ensure permissions on all scripts
+chmod +x "$BIN_DIR/"*.sh "$BIN_DIR/hyprion-update" 2>/dev/null || true
+chmod +x "$CONFIG_DIR/hypr/scripts/"*.sh 2>/dev/null || true
+chmod +x "$CONFIG_DIR/fastfetch/"*.sh 2>/dev/null || true
+ok "Executable permissions applied."
+
+# 10. Warn if ~/.local/bin is not in PATH
+if [[ ":$PATH:" != *":$BIN_DIR:"* ]]; then
+    warn "~/.local/bin is not in your PATH. Add this line to ~/.bashrc or ~/.zshrc:"
+    echo '    export PATH="$HOME/.local/bin:$PATH"'
+fi
+
+# 11. Reload Hyprland if running
+if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && command -v hyprctl >/dev/null 2>&1; then
+    hyprctl reload >/dev/null 2>&1 && ok "Hyprland reloaded." || warn "Could not reload Hyprland automatically."
+fi
+
+echo ""
+ok "Hyprion setup complete!"
+[[ -d "$BACKUP_DIR" ]] && log "Previous configs backed up at: $BACKUP_DIR"

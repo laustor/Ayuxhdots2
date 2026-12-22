@@ -1,4 +1,4 @@
-# Ayuxhdots2
+# Hyprion
 
 My personal Arch Linux + Hyprland dotfiles, built to be fast, minimal, and free of background bloat.
 
@@ -30,8 +30,8 @@ I daily-drive this on modest hardware, so everything here is tuned to idle light
 
 Clone the repo and run the install script:
 
-    git clone https://github.com/laustor/Ayuxhdots2.git
-    cd Ayuxhdots2
+    git clone https://github.com/laustor/Hyprion.git
+    cd Hyprion
     chmod +x install.sh
     ./install.sh
 

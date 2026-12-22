@@ -1,0 +1,105 @@
+configuration {
+    show-icons: true;
+    me-select-entry: "MousePrimary";
+    me-accept-entry: "!MousePrimary";
+}
+
+* {
+    bg:         rgba(16, 18, 24, 0.90);
+    card-bg:    rgba(28, 32, 42, 0.82);
+    card-sel:   rgba(137, 180, 250, 0.24);
+    fg:         #e2e8f0;
+    muted:      #94a3b8;
+    accent:     #89b4fa;
+    border-col: rgba(137, 180, 250, 0.38);
+
+    background-color: transparent;
+    text-color: @fg;
+    font: "JetBrainsMono Nerd Font 10";
+}
+
+window {
+    width: 80%;
+    location: center;
+    anchor: center;
+    border: 2px;
+    border-color: @border-col;
+    border-radius: 16px;
+    background-color: @bg;
+    padding: 20px;
+}
+
+mainbox {
+    spacing: 14px;
+    children: [ inputbar, listview ];
+}
+
+inputbar {
+    background-color: @card-bg;
+    border: 1px;
+    border-color: rgba(148, 163, 184, 0.22);
+    border-radius: 12px;
+    padding: 10px 14px;
+    spacing: 10px;
+    children: [ prompt, entry ];
+}
+
+prompt {
+    text-color: @accent;
+    font: "JetBrainsMono Nerd Font Bold 11";
+}
+
+entry {
+    placeholder: "Search wallpaper...";
+    placeholder-color: @muted;
+}
+
+listview {
+    columns: 3;
+    lines: 2;
+    spacing: 14px;
+    cycle: true;
+    dynamic: true;
+    scrollbar: true;
+    fixed-height: true;
+}
+
+scrollbar {
+    width: 24px;
+    border: 0;
+    handle-width: 36px;
+    handle-color: @accent;
+    background-color: rgba(148, 163, 184, 0.16);
+    border-radius: 10px;
+    handle-rounded-corners: true;
+    padding: 0 0 0 6px;
+}
+
+element {
+    orientation: vertical;
+    background-color: @card-bg;
+    border: 1px;
+    border-color: rgba(148, 163, 184, 0.14);
+    border-radius: 12px;
+    padding: 10px;
+    spacing: 8px;
+}
+
+element selected {
+    background-color: @card-sel;
+    border: 2px;
+    border-color: @accent;
+}
+
+element-icon {
+    size: 210px;
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+    border-radius: 8px;
+}
+
+element-text {
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+    text-color: @fg;
+}

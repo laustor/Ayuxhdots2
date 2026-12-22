@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO_DIR="$HOME/.local/share/hyprion"
+
+echo "[INFO] Checking for Hyprion updates..."
+
+if [[ ! -d "$REPO_DIR/.git" ]]; then
+    echo "[ERR] Hyprion repo not found at $REPO_DIR"
+    exit 1
+fi
+
+cd "$REPO_DIR"
+
+OLD_HEAD="$(git rev-parse HEAD)"
+git pull --ff-only
+NEW_HEAD="$(git rev-parse HEAD)"
+
+if [[ "$OLD_HEAD" == "$NEW_HEAD" ]]; then
+    echo "[OK] Already up to date!"
+    exit 0
+fi
+
+echo "[INFO] New commits pulled:"
+git log --oneline "$OLD_HEAD..$NEW_HEAD"
+
+echo "[INFO] Applying updated configs..."
+./install.sh --update
+
+echo "[OK] Hyprion updated to latest commit!"
