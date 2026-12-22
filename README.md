@@ -1,8 +1,6 @@
 # Hyprion
 
-My personal Arch Linux + Hyprland dotfiles, built to be fast, minimal, and free of background bloat.
-
-I daily-drive this on modest hardware, so everything here is tuned to idle light, launch instantly, and stay easy to read and modify.
+A lightweight, Wayland-native **Arch Linux + Hyprland** setup engineered to stay quiet at idle, launch tools instantly, and stay easy to read, maintain, and customize — with zero background bloat.
 
 ## Previews
 
@@ -13,62 +11,76 @@ I daily-drive this on modest hardware, so everything here is tuned to idle light
 
 ## What's Inside
 
-- `hypr/` — `hyprland.lua` window manager config and `hyprpaper.conf` for lightweight wallpaper handling
-- `waybar/` — clean, minimal status bar with just the essentials
-- `fuzzel/` — fast, keyboard-first application launcher
-- `mako/` — lightweight Wayland notification daemon
-- `fastfetch/` — minimal system info output
-- `scripts/` — small daily utility scripts (installed to `~/.local/bin`)
-- `install.sh` — automated installer that handles packages, backups, and config placement
+- `hypr/` — `hyprland.lua` compositor configuration, `hyprpaper.conf`, and `hyprlock.conf`
+- `waybar/` — clean, minimal status bar focused on essentials
+- `rofi/` & `fuzzel/` — fast keyboard-driven launchers and pickers
+- `kitty/` — lightweight GPU-accelerated terminal config
+- `mako/` — minimal Wayland notification daemon
+- `fastfetch/` — compact system summary output
+- `scripts/` — daily utility scripts deployed to `~/.local/bin`
+- `bin/hyprion-update` — one-command updater that pulls latest commits and reapplies configs
+- `install.sh` — automated installer with backups, dependency checks, and permission setup
 
 ## Prerequisites
 
-- **Arch Linux** (Wayland)
-- `git` and `sudo` access (for installing packages via `pacman`)
+- **OS:** Arch Linux (Wayland session)
+- **Tools:** `git` and `sudo` access (for installing packages via `pacman`)
 
-## Quick Install (Recommended)
+## Quick Install
 
-Clone the repo and run the install script:
+Run as a normal user (do **not** run `install.sh` with `sudo`; it prompts for `sudo` only during package installation):
 
-    git clone https://github.com/laustor/Hyprion.git
-    cd Hyprion
-    chmod +x install.sh
-    ./install.sh
+```bash
+git clone [https://github.com/laustor/Hyprion.git](https://github.com/laustor/Hyprion.git) ~/.local/share/hyprion
+cd ~/.local/share/hyprion
+chmod +x install.sh
+./install.sh
 
-What `install.sh` does:
-1. Installs core packages via `pacman --needed` (`hyprland`, `hyprpaper`, `waybar`, `fuzzel`, `mako`, `fastfetch`).
-2. Backs up any existing configs in `~/.config/` to a timestamped folder (`~/.config-backup-YYYYMMDD-HHMMSS`).
-3. Copies all dotfiles into `~/.config/`.
-4. Copies helper scripts into `~/.local/bin/` and marks them executable.
+What install.sh Does
 
-After it finishes, reload Hyprland or log out and back in to apply everything.
+    Installs core and supporting Wayland packages via pacman --needed (hyprland, hyprpaper, hyprlock, waybar, rofi, fuzzel, kitty, mako, fastfetch, and utilities).
 
-## Manual Install
+    Backs up any existing configs in ~/.config/ to ~/.config-backup-YYYYMMDD-HHMMSS.
 
-If you only want specific configs instead of running the script:
+    Deploys all dotfiles into ~/.config/.
 
-    # Copy main configs
-    cp -r mako waybar fastfetch fuzzel ~/.config/
+    Copies helper scripts and hyprion-update to ~/.local/bin/ with executable permissions.
 
-    # Copy Hyprland configs
-    mkdir -p ~/.config/hypr
-    cp hypr/hyprland.lua hypr/hyprpaper.conf ~/.config/hypr/
+After installation finishes, reload Hyprland or log out and back in.
+Updating
 
-    # Copy scripts (optional)
-    mkdir -p ~/.local/bin
-    cp -r scripts/* ~/.local/bin/
-    chmod +x ~/.local/bin/*
+Pull latest commits from GitHub and reapply changes without re-cloning:
+Bash
 
-## Notes & Customization
+hyprion-update
 
-- **Display & Input:** Monitor mode is set to `preferred` in `hypr/hyprland.lua` so it adapts automatically, and you can tweak scaling or input settings there.
-- **Wallpapers:** Point `~/.config/hypr/hyprpaper.conf` to your own wallpaper path before reloading.
-- **Scripts:** Make sure `~/.local/bin` is in your `PATH` if you want to run the helper scripts from anywhere.
+Manual Install
 
-## Credits
+If you only want specific components instead of running the installer:
+Bash
 
-- The **Waybar** configuration is copied/adapted from **Hancore-linux**.
+# Config directories
+cp -r mako waybar fastfetch fuzzel rofi kitty ~/.config/
 
----
+# Hyprland configs
+mkdir -p ~/.config/hypr
+cp hypr/hyprland.lua hypr/hyprpaper.conf ~/.config/hypr/
 
-Made by [Ayush (laustor)](https://github.com/laustor)
+# Scripts & updater
+mkdir -p ~/.local/bin
+cp -r scripts/* bin/hyprion-update ~/.local/bin/
+chmod +x ~/.local/bin/*
+
+Notes & Customization
+
+    Display & Input: Monitor mode defaults to preferred in hypr/hyprland.lua; adjust scaling, refresh rate, or input rules there.
+
+    Wallpapers: Update ~/.config/hypr/hyprpaper.conf with your preferred wallpaper paths before reloading.
+
+    PATH: Ensure ~/.local/bin is in your PATH so hyprion-update and helper scripts work from anywhere.
+
+Credits
+
+    Waybar configuration adapted from Hancore-linux.
+
+Made by Ayush (laustor)
